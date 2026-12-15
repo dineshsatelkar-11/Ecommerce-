@@ -121,35 +121,44 @@ export function Admin({ onNavigate }: Props) {
           <div>
             <div className="flex items-center justify-between mb-4">
               <h2 className="font-serif text-2xl">Products ({products.length})</h2>
-              <button
-                onClick={() => { saveProducts(PRODUCTS); setProducts(PRODUCTS); alert('Reset to default 8 products') }}
-                className="text-sm text-ink-muted border border-border px-3 py-1.5 rounded-lg"
-              >
-                Reset defaults
-              </button>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => {
+                    const id = 'rf-' + Date.now().toString().slice(-6)
+                    const newP: Product = {
+                      id, name: 'New Kurti', price: 999, fabric: 'Cotton', color: 'Cream',
+                      sizes: ['S','M','L','XL'], description: '', image: 'https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?w=600&h=800&fit=crop',
+                      stock: 5, active: true
+                    }
+                    const next = [newP, ...products]
+                    saveProducts(next)
+                    setProducts(next)
+                  }}
+                  className="text-sm bg-madder text-white px-3 py-1.5 rounded-lg"
+                >
+                  + Add product
+                </button>
+                <button
+                  onClick={() => { if(confirm('Reset all products to defaults?')) { saveProducts(PRODUCTS); setProducts(PRODUCTS) } }}
+                  className="text-sm text-ink-muted border border-border px-3 py-1.5 rounded-lg"
+                >
+                  Reset defaults
+                </button>
+              </div>
             </div>
-            <div className="grid sm:grid-cols-2 gap-4">
+            <div className="space-y-4">
               {products.map((p) => (
-                <div key={p.id} className="bg-white border border-border rounded-xl p-4 flex gap-4">
-                  <img src={p.image} alt="" className="w-20 h-24 object-cover rounded-lg" />
-                  <div className="flex-1 min-w-0">
-                    <p className="font-medium truncate">{p.name}</p>
-                    <p className="text-madder font-semibold">{formatPrice(p.price)}</p>
-                    <p className="text-xs text-ink-muted">{p.fabric} · {p.sizes.join(', ')}</p>
-                    <label className="flex items-center gap-2 mt-2 text-sm">
-                      <input
-                        type="checkbox"
-                        checked={p.active}
-                        onChange={() => {
-                          const next = products.map((x) => x.id === p.id ? { ...x, active: !x.active } : x)
-                          saveProducts(next)
-                          setProducts(next)
-                        }}
-                      />
-                      Active
-                    </label>
-                  </div>
-                </div>
+                <ProductEditor key={p.id} product={p} onChange={(updated) => {
+                  const next = products.map(x => x.id === updated.id ? updated : x)
+                  saveProducts(next)
+                  setProducts(next)
+                }} onDelete={() => {
+                  if(confirm('Delete this product?')) {
+                    const next = products.filter(x => x.id !== p.id)
+                    saveProducts(next)
+                    setProducts(next)
+                  }
+                }} />
               ))}
             </div>
           </div>
@@ -196,3 +205,52 @@ export function Admin({ onNavigate }: Props) {
     </div>
   )
 }
+
+
+function ProductEditor({ product, onChange, onDelete }: { product: Product; onChange: (p: Product) => void; onDelete: () => void }) {
+  const [edit, setEdit] = useState(false)
+  const [form, setForm] = useState(product)
+
+  useEffect(() => { setForm(product) }, [product])
+
+  if (!edit) {
+    return (
+      <div className="bg-white border border-border rounded-xl p-4 flex gap-4">
+        <img src={product.image} alt="" className="w-20 h-24 object-cover rounded-lg" />
+        <div className="flex-1 min-w-0">
+          <p className="font-medium">{product.name}</p>
+          <p className="text-madder font-semibold">{formatPrice(product.price)} · Stock: {product.stock ?? '—'}</p>
+          <p className="text-xs text-ink-muted">{product.fabric} · {product.sizes.join(', ')}</p>
+          <div className="flex gap-2 mt-2">
+            <button onClick={() => setEdit(true)} className="text-sm text-madder">Edit</button>
+            <button onClick={onDelete} className="text-sm text-red-600">Delete</button>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="bg-white border border-border rounded-xl p-4 space-y-3">
+      <div className="grid sm:grid-cols-2 gap-3">
+        <input className="border rounded-lg px-3 py-2" value={form.name} onChange={e => setForm({...form, name: e.target.value})} placeholder="Name" />
+        <input className="border rounded-lg px-3 py-2" type="number" value={form.price} onChange={e => setForm({...form, price: Number(e.target.value)})} placeholder="Price" />
+        <input className="border rounded-lg px-3 py-2" type="number" value={form.stock ?? 0} onChange={e => setForm({...form, stock: Number(e.target.value)})} placeholder="Stock" />
+        <input className="border rounded-lg px-3 py-2" value={form.fabric} onChange={e => setForm({...form, fabric: e.target.value})} placeholder="Fabric" />
+        <input className="border rounded-lg px-3 py-2" value={form.color} onChange={e => setForm({...form, color: e.target.value})} placeholder="Color" />
+        <input className="border rounded-lg px-3 py-2" value={form.sizes.join(',')} onChange={e => setForm({...form, sizes: e.target.value.split(',').map(s=>s.trim()).filter(Boolean)})} placeholder="Sizes (S,M,L)" />
+      </div>
+      <input className="w-full border rounded-lg px-3 py-2" value={form.image} onChange={e => setForm({...form, image: e.target.value})} placeholder="Image URL" />
+      <textarea className="w-full border rounded-lg px-3 py-2" rows={2} value={form.description} onChange={e => setForm({...form, description: e.target.value})} placeholder="Description" />
+      <label className="flex items-center gap-2 text-sm">
+        <input type="checkbox" checked={form.active} onChange={e => setForm({...form, active: e.target.checked})} />
+        Active (visible in shop)
+      </label>
+      <div className="flex gap-2">
+        <button onClick={() => { onChange(form); setEdit(false) }} className="bg-madder text-white px-4 py-2 rounded-lg text-sm">Save</button>
+        <button onClick={() => { setForm(product); setEdit(false) }} className="border px-4 py-2 rounded-lg text-sm">Cancel</button>
+      </div>
+    </div>
+  )
+}
+

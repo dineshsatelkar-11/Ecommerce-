@@ -8,6 +8,7 @@ export type Product = {
   description: string
   image: string
   lot?: string
+  stock?: number
   active: boolean
 }
 
@@ -22,6 +23,7 @@ export const PRODUCTS: Product[] = [
     description: "Soft cotton kurti with delicate floral print. Perfect for daily wear and light occasions.",
     image: "https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?w=600&h=800&fit=crop",
     lot: "Lot A",
+    stock: 10,
     active: true,
   },
   {
@@ -46,6 +48,7 @@ export const PRODUCTS: Product[] = [
     description: "Bright mustard rayon kurti. Comfortable and easy to style with leggings or jeans.",
     image: "https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=600&h=800&fit=crop",
     lot: "Lot A",
+    stock: 10,
     active: true,
   },
   {
