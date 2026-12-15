@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import type { Page } from '../App'
 import {
   getOrders, updateOrderStatus, getProducts, saveProducts,
-  getShop, saveShop, formatPrice, type Order, type Product,
+  getShop, saveShop, getOffer, saveOffer, formatPrice, type Order, type Product, type Offer,
 } from '../lib/store'
 import { PRODUCTS } from '../data/products'
 
@@ -17,6 +17,7 @@ export function Admin({ onNavigate }: Props) {
   const [orders, setOrders] = useState<Order[]>([])
   const [products, setProducts] = useState<Product[]>([])
   const [shop, setShop] = useState(getShop())
+  const [offer, setOffer] = useState(getOffer())
 
   useEffect(() => {
     if (authed) {
@@ -188,8 +189,37 @@ export function Admin({ onNavigate }: Props) {
                 <input value={shop.upi} onChange={(e) => setShop({ ...shop, upi: e.target.value })}
                   className="w-full border border-border rounded-xl px-4 py-3" />
               </div>
+
+              <hr className="my-6 border-border" />
+              <h3 className="font-serif text-xl mb-3">Offer / Discount Popup</h3>
+              <label className="flex items-center gap-2 mb-3">
+                <input type="checkbox" checked={offer.active} onChange={e => setOffer({...offer, active: e.target.checked})} />
+                Show offer popup to customers
+              </label>
+              <div>
+                <label className="block text-sm font-medium mb-1">Offer title</label>
+                <input value={offer.title} onChange={e => setOffer({...offer, title: e.target.value})}
+                  className="w-full border border-border rounded-xl px-4 py-3" />
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">Message</label>
+                <textarea value={offer.message} onChange={e => setOffer({...offer, message: e.target.value})}
+                  className="w-full border border-border rounded-xl px-4 py-3" rows={2} />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-sm font-medium mb-1">Discount %</label>
+                  <input type="number" value={offer.discountPercent ?? ''} onChange={e => setOffer({...offer, discountPercent: e.target.value ? Number(e.target.value) : undefined})}
+                    className="w-full border border-border rounded-xl px-4 py-3" placeholder="10" />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium mb-1">Code (optional)</label>
+                  <input value={offer.code ?? ''} onChange={e => setOffer({...offer, code: e.target.value})}
+                    className="w-full border border-border rounded-xl px-4 py-3" placeholder="RAYANSH10" />
+                </div>
+              </div>
               <button
-                onClick={() => { saveShop(shop); alert('Settings saved') }}
+                onClick={() => { saveShop(shop); saveOffer(offer); alert('Settings & offer saved') }}
                 className="bg-madder text-white px-8 py-3 rounded-full font-medium"
               >
                 Save settings

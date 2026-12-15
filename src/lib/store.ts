@@ -26,6 +26,7 @@ const CART_KEY = 'rf_cart_v1'
 const ORDERS_KEY = 'rf_orders_v1'
 const PRODUCTS_KEY = 'rf_products_v1'
 const SHOP_KEY = 'rf_shop_v1'
+const OFFER_KEY = 'rf_offer_v1'
 
 export type ShopSettings = {
   name: string
@@ -53,6 +54,36 @@ export function saveShop(shop: Partial<ShopSettings>) {
   const current = getShop()
   localStorage.setItem(SHOP_KEY, JSON.stringify({ ...current, ...shop }))
 }
+
+export type Offer = {
+  active: boolean
+  title: string
+  message: string
+  discountPercent?: number
+  code?: string
+}
+
+const DEFAULT_OFFER: Offer = {
+  active: false,
+  title: 'Special Offer',
+  message: 'Get 10% off on all kurtis this week!',
+  discountPercent: 10,
+  code: 'RAYANSH10',
+}
+
+export function getOffer(): Offer {
+  try {
+    const raw = localStorage.getItem(OFFER_KEY)
+    if (raw) return { ...DEFAULT_OFFER, ...JSON.parse(raw) }
+  } catch {}
+  return DEFAULT_OFFER
+}
+
+export function saveOffer(offer: Partial<Offer>) {
+  const current = getOffer()
+  localStorage.setItem(OFFER_KEY, JSON.stringify({ ...current, ...offer }))
+}
+
 
 export function getProducts(): Product[] {
   try {

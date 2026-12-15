@@ -10,6 +10,7 @@ import { Checkout } from './pages/Checkout'
 import { OrderConfirm } from './pages/OrderConfirm'
 import { Admin } from './pages/Admin'
 import { Story } from './pages/Story'
+import { OfferPopup } from './components/OfferPopup'
 
 export type Page =
   | { name: 'home' }
@@ -47,6 +48,7 @@ export default function App() {
       {page.name !== 'admin' && (
         <Header shopName={shopName} cartCount={cartCount} onNavigate={navigate} />
       )}
+      {page.name !== 'admin' && <OfferPopup />}
       <main className="flex-1">
         {page.name === 'home' && <Home onNavigate={navigate} />}
         {page.name === 'shop' && <Shop onNavigate={navigate} />}
