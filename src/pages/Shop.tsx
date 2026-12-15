@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Page } from '../App'
-import { getProducts, formatPrice } from '../lib/store'
+import { getProducts, formatPrice, getDiscountedPrice } from '../lib/store'
 
 type Props = { onNavigate: (p: Page) => void }
 
@@ -37,7 +37,18 @@ export function Shop({ onNavigate }: Props) {
             </div>
             <p className="text-xs text-ink-muted uppercase tracking-wide">{p.fabric}</p>
             <h3 className="font-medium text-sm mt-0.5 leading-snug">{p.name}</h3>
-            <p className="text-madder font-semibold mt-1">{formatPrice(p.price)}</p>
+            {(() => {
+                const d = getDiscountedPrice(p)
+                return d.totalDiscount > 0 ? (
+                  <p className="mt-1">
+                    <span className="text-madder font-semibold">{formatPrice(d.final)}</span>
+                    <span className="text-ink-muted line-through text-sm ml-2">{formatPrice(d.original)}</span>
+                    <span className="text-green-700 text-xs ml-1">{d.totalDiscount}% off</span>
+                  </p>
+                ) : (
+                  <p className="text-madder font-semibold mt-1">{formatPrice(p.price)}</p>
+                )
+              })()}
           </button>
         ))}
       </div>

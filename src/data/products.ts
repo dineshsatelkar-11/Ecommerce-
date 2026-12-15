@@ -1,3 +1,11 @@
+
+export const SIZE_OPTIONS = ["XS", "S", "M", "L", "XL", "XXL", "3XL"]
+export const COLOR_OPTIONS = [
+  "Ivory", "Cream", "White", "Black", "Madder Red", "Maroon", "Pink",
+  "Peach", "Mustard", "Yellow", "Olive", "Green", "Teal", "Blue",
+  "Navy", "Purple", "Beige", "Brown", "Grey", "Multi"
+]
+
 export type Product = {
   id: string
   name: string
@@ -9,6 +17,7 @@ export type Product = {
   image: string
   lot?: string
   stock?: number
+  extraDiscountPercent?: number
   active: boolean
 }
 

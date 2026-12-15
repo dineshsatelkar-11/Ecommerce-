@@ -172,3 +172,13 @@ export function whatsappLink(message: string) {
   const shop = getShop()
   return `https://wa.me/${shop.whatsapp}?text=${encodeURIComponent(message)}`
 }
+
+export function getDiscountedPrice(product: Product, offer?: Offer): { original: number; final: number; totalDiscount: number } {
+  const o = offer ?? getOffer()
+  const master = o.active && o.discountPercent ? o.discountPercent : 0
+  const extra = product.extraDiscountPercent ?? 0
+  const total = Math.min(100, master + extra)
+  const final = Math.round(product.price * (1 - total / 100))
+  return { original: product.price, final, totalDiscount: total }
+}
+

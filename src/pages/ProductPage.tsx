@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Page } from '../App'
-import { getProducts, addToCart, formatPrice } from '../lib/store'
+import { getProducts, addToCart, formatPrice, getDiscountedPrice } from '../lib/store'
 
 type Props = {
   id: string
@@ -41,7 +41,22 @@ export function ProductPage({ id, onNavigate, onCartChange }: Props) {
         <div>
           <p className="text-xs uppercase tracking-widest text-brass mb-2">{product.fabric} · {product.color}</p>
           <h1 className="font-serif text-3xl md:text-4xl mb-3">{product.name}</h1>
-          <p className="text-2xl font-semibold text-madder mb-6">{formatPrice(product.price)}</p>
+          {(() => {
+            const d = getDiscountedPrice(product)
+            return (
+              <div className="mb-6">
+                <p className="text-2xl font-semibold text-madder">
+                  {formatPrice(d.final)}
+                  {d.totalDiscount > 0 && (
+                    <span className="text-base text-ink-muted line-through ml-3">{formatPrice(d.original)}</span>
+                  )}
+                </p>
+                {d.totalDiscount > 0 && (
+                  <p className="text-green-700 text-sm mt-1">{d.totalDiscount}% off applied</p>
+                )}
+              </div>
+            )
+          })()}
           <p className="text-ink-muted leading-relaxed mb-8">{product.description}</p>
           <div className="mb-6">
             <p className="text-sm font-medium mb-2">Select size</p>

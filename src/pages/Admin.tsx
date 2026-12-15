@@ -4,7 +4,7 @@ import {
   getOrders, updateOrderStatus, getProducts, saveProducts,
   getShop, saveShop, getOffer, saveOffer, formatPrice, type Order, type Product, type Offer,
 } from '../lib/store'
-import { PRODUCTS } from '../data/products'
+import { PRODUCTS, SIZE_OPTIONS, COLOR_OPTIONS } from '../data/products'
 
 const ADMIN_PIN = '9689'
 
@@ -264,11 +264,37 @@ function ProductEditor({ product, onChange, onDelete }: { product: Product; onCh
     <div className="bg-white border border-border rounded-xl p-4 space-y-3">
       <div className="grid sm:grid-cols-2 gap-3">
         <input className="border rounded-lg px-3 py-2" value={form.name} onChange={e => setForm({...form, name: e.target.value})} placeholder="Name" />
-        <input className="border rounded-lg px-3 py-2" type="number" value={form.price} onChange={e => setForm({...form, price: Number(e.target.value)})} placeholder="Price" />
+        <input className="border rounded-lg px-3 py-2" type="number" value={form.price} onChange={e => setForm({...form, price: Number(e.target.value)})} placeholder="Price (₹)" />
         <input className="border rounded-lg px-3 py-2" type="number" value={form.stock ?? 0} onChange={e => setForm({...form, stock: Number(e.target.value)})} placeholder="Stock" />
         <input className="border rounded-lg px-3 py-2" value={form.fabric} onChange={e => setForm({...form, fabric: e.target.value})} placeholder="Fabric" />
-        <input className="border rounded-lg px-3 py-2" value={form.color} onChange={e => setForm({...form, color: e.target.value})} placeholder="Color" />
-        <input className="border rounded-lg px-3 py-2" value={form.sizes.join(',')} onChange={e => setForm({...form, sizes: e.target.value.split(',').map(s=>s.trim()).filter(Boolean)})} placeholder="Sizes (S,M,L)" />
+        <div>
+          <label className="text-xs text-ink-muted">Color</label>
+          <select className="w-full border rounded-lg px-3 py-2" value={form.color} onChange={e => setForm({...form, color: e.target.value})}>
+            {COLOR_OPTIONS.map(c => <option key={c} value={c}>{c}</option>)}
+          </select>
+        </div>
+        <div>
+          <label className="text-xs text-ink-muted">Extra discount % (on top of master offer)</label>
+          <input className="w-full border rounded-lg px-3 py-2" type="number" min="0" max="50"
+            value={form.extraDiscountPercent ?? ''}
+            onChange={e => setForm({...form, extraDiscountPercent: e.target.value ? Number(e.target.value) : undefined})}
+            placeholder="e.g. 5" />
+        </div>
+      </div>
+      <div>
+        <label className="text-xs text-ink-muted block mb-1">Sizes (multi-select)</label>
+        <div className="flex flex-wrap gap-2">
+          {SIZE_OPTIONS.map(s => (
+            <label key={s} className={`px-3 py-1.5 rounded-full border text-sm cursor-pointer ${form.sizes.includes(s) ? 'bg-madder text-white border-madder' : 'border-border'}`}>
+              <input type="checkbox" className="hidden" checked={form.sizes.includes(s)}
+                onChange={() => {
+                  const sizes = form.sizes.includes(s) ? form.sizes.filter(x => x !== s) : [...form.sizes, s]
+                  setForm({...form, sizes})
+                }} />
+              {s}
+            </label>
+          ))}
+        </div>
       </div>
       <input className="w-full border rounded-lg px-3 py-2" value={form.image} onChange={e => setForm({...form, image: e.target.value})} placeholder="Image URL" />
       <textarea className="w-full border rounded-lg px-3 py-2" rows={2} value={form.description} onChange={e => setForm({...form, description: e.target.value})} placeholder="Description" />
