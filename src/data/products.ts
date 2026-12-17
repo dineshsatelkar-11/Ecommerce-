@@ -9,7 +9,8 @@ export const COLOR_OPTIONS = [
 export type Product = {
   id: string
   name: string
-  price: number
+  mrp: number          // Maximum Retail Price
+  price: number        // Selling price (after any product discount)
   fabric: string
   color: string
   sizes: string[]
@@ -17,6 +18,7 @@ export type Product = {
   image: string
   lot?: string
   stock?: number
+  gstPercent?: number
   extraDiscountPercent?: number
   active: boolean
 }
@@ -25,6 +27,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "rf-001",
     name: "Ivory Floral Cotton Kurti",
+    mrp: 1299,
     price: 899,
     fabric: "Cotton",
     color: "Ivory",
@@ -38,6 +41,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "rf-002",
     name: "Madder Red Block Print",
+    mrp: 1499,
     price: 1099,
     fabric: "Cotton",
     color: "Madder Red",
@@ -50,6 +54,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "rf-003",
     name: "Mustard Yellow Straight Kurti",
+    mrp: 1158,
     price: 799,
     fabric: "Rayon",
     color: "Mustard",
@@ -63,6 +68,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "rf-004",
     name: "Indigo Blue A-Line",
+    mrp: 1883,
     price: 1299,
     fabric: "Cotton",
     color: "Indigo",
@@ -75,6 +81,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "rf-005",
     name: "Cream Embroidered Kurti",
+    mrp: 2173,
     price: 1499,
     fabric: "Cotton Silk",
     color: "Cream",
@@ -87,6 +94,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "rf-006",
     name: "Olive Green Casual",
+    mrp: 1231,
     price: 849,
     fabric: "Cotton",
     color: "Olive",
@@ -99,6 +107,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "rf-007",
     name: "Pink Floral Anarkali Style",
+    mrp: 2028,
     price: 1399,
     fabric: "Georgette",
     color: "Pink",
@@ -111,6 +120,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "rf-008",
     name: "Black Gold Accent Kurti",
+    mrp: 1738,
     price: 1199,
     fabric: "Rayon",
     color: "Black",

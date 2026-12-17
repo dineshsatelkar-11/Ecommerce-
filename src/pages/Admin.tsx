@@ -5,6 +5,7 @@ import {
   getShop, saveShop, getOffer, saveOffer, formatPrice, type Order, type Product, type Offer,
 } from '../lib/store'
 import { PRODUCTS, SIZE_OPTIONS, COLOR_OPTIONS } from '../data/products'
+import { getDeliveryCharge } from '../lib/store'
 
 const ADMIN_PIN = '9689'
 
@@ -13,7 +14,7 @@ type Props = { onNavigate: (p: Page) => void }
 export function Admin({ onNavigate }: Props) {
   const [authed, setAuthed] = useState(false)
   const [pin, setPin] = useState('')
-  const [tab, setTab] = useState<'orders' | 'products' | 'settings'>('orders')
+  const [tab, setTab] = useState<'dashboard' | 'orders' | 'products' | 'settings'>('dashboard')
   const [orders, setOrders] = useState<Order[]>([])
   const [products, setProducts] = useState<Product[]>([])
   const [shop, setShop] = useState(getShop())
@@ -65,7 +66,7 @@ export function Admin({ onNavigate }: Props) {
 
       <div className="max-w-5xl mx-auto px-4 py-6">
         <div className="flex gap-2 mb-8">
-          {(['orders', 'products', 'settings'] as const).map((t) => (
+          {(['dashboard', 'orders', 'products', 'settings'] as const).map((t) => (
             <button
               key={t}
               onClick={() => setTab(t)}
@@ -77,6 +78,45 @@ export function Admin({ onNavigate }: Props) {
             </button>
           ))}
         </div>
+
+
+        {tab === 'dashboard' && (
+          <div>
+            <h2 className="font-serif text-2xl mb-6">Dashboard</h2>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+              <div className="bg-white border border-border rounded-xl p-5">
+                <p className="text-sm text-ink-muted">Total Orders</p>
+                <p className="text-3xl font-semibold mt-1">{orders.length}</p>
+              </div>
+              <div className="bg-white border border-border rounded-xl p-5">
+                <p className="text-sm text-ink-muted">Total Sales</p>
+                <p className="text-3xl font-semibold mt-1 text-madder">
+                  {formatPrice(orders.reduce((s, o) => s + o.total, 0))}
+                </p>
+              </div>
+              <div className="bg-white border border-border rounded-xl p-5">
+                <p className="text-sm text-ink-muted">Pending Orders</p>
+                <p className="text-3xl font-semibold mt-1">{orders.filter(o => o.status === 'pending').length}</p>
+              </div>
+              <div className="bg-white border border-border rounded-xl p-5">
+                <p className="text-sm text-ink-muted">Active Products</p>
+                <p className="text-3xl font-semibold mt-1">{products.filter(p => p.active).length}</p>
+              </div>
+            </div>
+            <div className="bg-white border border-border rounded-xl p-5">
+              <h3 className="font-medium mb-3">Low Stock Products</h3>
+              {products.filter(p => (p.stock ?? 0) <= 5 && p.active).length === 0 && (
+                <p className="text-ink-muted text-sm">All products have good stock.</p>
+              )}
+              {products.filter(p => (p.stock ?? 0) <= 5 && p.active).map(p => (
+                <div key={p.id} className="flex justify-between py-2 border-b border-border last:border-0 text-sm">
+                  <span>{p.name}</span>
+                  <span className="text-madder font-medium">{p.stock ?? 0} left</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         {tab === 'orders' && (
           <div className="space-y-4">
@@ -127,7 +167,7 @@ export function Admin({ onNavigate }: Props) {
                   onClick={() => {
                     const id = 'rf-' + Date.now().toString().slice(-6)
                     const newP: Product = {
-                      id, name: 'New Kurti', price: 999, fabric: 'Cotton', color: 'Cream',
+                      id, name: 'New Kurti', mrp: 1499, price: 999, fabric: 'Cotton', color: 'Cream',
                       sizes: ['S','M','L','XL'], description: '', image: 'https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?w=600&h=800&fit=crop',
                       stock: 5, active: true
                     }
@@ -190,7 +230,27 @@ export function Admin({ onNavigate }: Props) {
                   className="w-full border border-border rounded-xl px-4 py-3" />
               </div>
 
+              
               <hr className="my-6 border-border" />
+              <h3 className="font-serif text-xl mb-3">Delivery & GST</h3>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-sm font-medium mb-1">Delivery Charge (₹)</label>
+                  <input type="number" value={shop.deliveryCharge ?? 40} onChange={e => setShop({...shop, deliveryCharge: Number(e.target.value)})}
+                    className="w-full border border-border rounded-xl px-4 py-3" />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium mb-1">Free Delivery Above (₹)</label>
+                  <input type="number" value={shop.freeDeliveryAbove ?? 999} onChange={e => setShop({...shop, freeDeliveryAbove: Number(e.target.value)})}
+                    className="w-full border border-border rounded-xl px-4 py-3" />
+                </div>
+              </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">Default GST %</label>
+                <input type="number" value={shop.defaultGstPercent ?? 5} onChange={e => setShop({...shop, defaultGstPercent: Number(e.target.value)})}
+                  className="w-full border border-border rounded-xl px-4 py-3" />
+              </div>
+<hr className="my-6 border-border" />
               <h3 className="font-serif text-xl mb-3">Offer / Discount Popup</h3>
               <label className="flex items-center gap-2 mb-3">
                 <input type="checkbox" checked={offer.active} onChange={e => setOffer({...offer, active: e.target.checked})} />
@@ -264,8 +324,10 @@ function ProductEditor({ product, onChange, onDelete }: { product: Product; onCh
     <div className="bg-white border border-border rounded-xl p-4 space-y-3">
       <div className="grid sm:grid-cols-2 gap-3">
         <input className="border rounded-lg px-3 py-2" value={form.name} onChange={e => setForm({...form, name: e.target.value})} placeholder="Name" />
-        <input className="border rounded-lg px-3 py-2" type="number" value={form.price} onChange={e => setForm({...form, price: Number(e.target.value)})} placeholder="Price (₹)" />
+        <input className="border rounded-lg px-3 py-2" type="number" value={form.mrp ?? form.price} onChange={e => setForm({...form, mrp: Number(e.target.value)})} placeholder="MRP (₹)" />
+        <input className="border rounded-lg px-3 py-2" type="number" value={form.price} onChange={e => setForm({...form, price: Number(e.target.value)})} placeholder="Selling Price (₹)" />
         <input className="border rounded-lg px-3 py-2" type="number" value={form.stock ?? 0} onChange={e => setForm({...form, stock: Number(e.target.value)})} placeholder="Stock" />
+        <input className="border rounded-lg px-3 py-2" type="number" value={form.gstPercent ?? 5} onChange={e => setForm({...form, gstPercent: Number(e.target.value)})} placeholder="GST %" />
         <input className="border rounded-lg px-3 py-2" value={form.fabric} onChange={e => setForm({...form, fabric: e.target.value})} placeholder="Fabric" />
         <div>
           <label className="text-xs text-ink-muted">Color</label>

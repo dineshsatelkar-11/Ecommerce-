@@ -33,6 +33,9 @@ export type ShopSettings = {
   whatsapp: string
   city: string
   upi: string
+  deliveryCharge: number
+  freeDeliveryAbove: number
+  defaultGstPercent: number
 }
 
 const DEFAULT_SHOP: ShopSettings = {
@@ -40,6 +43,9 @@ const DEFAULT_SHOP: ShopSettings = {
   whatsapp: '919689148028',
   city: 'Pune',
   upi: '',
+  deliveryCharge: 40,
+  freeDeliveryAbove: 999,
+  defaultGstPercent: 5,
 }
 
 export function getShop(): ShopSettings {
@@ -173,12 +179,20 @@ export function whatsappLink(message: string) {
   return `https://wa.me/${shop.whatsapp}?text=${encodeURIComponent(message)}`
 }
 
-export function getDiscountedPrice(product: Product, offer?: Offer): { original: number; final: number; totalDiscount: number } {
+export function getDiscountedPrice(product: Product, offer?: Offer): { original: number; final: number; totalDiscount: number; mrp: number } {
   const o = offer ?? getOffer()
   const master = o.active && o.discountPercent ? o.discountPercent : 0
   const extra = product.extraDiscountPercent ?? 0
   const total = Math.min(100, master + extra)
-  const final = Math.round(product.price * (1 - total / 100))
-  return { original: product.price, final, totalDiscount: total }
+  const base = product.price
+  const final = Math.round(base * (1 - total / 100))
+  const mrp = product.mrp || product.price
+  return { original: base, final, totalDiscount: total, mrp }
+}
+
+export function getDeliveryCharge(cartTotal: number): number {
+  const shop = getShop()
+  if (cartTotal >= (shop.freeDeliveryAbove || 999)) return 0
+  return shop.deliveryCharge || 0
 }
 

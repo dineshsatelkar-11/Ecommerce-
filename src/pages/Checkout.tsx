@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Page } from '../App'
-import { getCart, getProducts, formatPrice, clearCart, saveOrder, generateOrderId, type Order } from '../lib/store'
+import { getCart, getProducts, formatPrice, clearCart, saveOrder, generateOrderId, type Order, getDeliveryCharge } from '../lib/store'
 
 type Props = {
   onNavigate: (p: Page) => void
@@ -14,7 +14,9 @@ export function Checkout({ onNavigate, onCartChange }: Props) {
     const p = products.find((x) => x.id === c.productId)!
     return { ...c, name: p.name, price: p.price, image: p.image }
   }).filter((i) => i.name)
-  const total = items.reduce((s, i) => s + i.price * i.qty, 0)
+  const subtotal = items.reduce((s, i) => s + i.price * i.qty, 0)
+  const delivery = getDeliveryCharge(subtotal)
+  const total = subtotal + delivery
 
   const [form, setForm] = useState({
     name: '', phone: '', address: '', pincode: '', payment: 'COD' as 'COD' | 'UPI',
@@ -84,7 +86,8 @@ export function Checkout({ onNavigate, onCartChange }: Props) {
           </div>
         </div>
         <div className="bg-cream-dark rounded-xl p-5 mt-6">
-          <div className="flex justify-between mb-2"><span className="text-ink-muted">Items ({items.length})</span><span>{formatPrice(total)}</span></div>
+          <div className="flex justify-between mb-2"><span className="text-ink-muted">Items ({items.length})</span><span>{formatPrice(subtotal)}</span></div>
+          <div className="flex justify-between mb-2"><span className="text-ink-muted">Delivery</span><span>{delivery === 0 ? 'Free' : formatPrice(delivery)}</span></div>
           <div className="flex justify-between font-semibold text-lg"><span>Total</span><span className="text-madder">{formatPrice(total)}</span></div>
         </div>
         <button type="submit" disabled={submitting}
