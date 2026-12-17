@@ -27,6 +27,7 @@ const ORDERS_KEY = 'rf_orders_v1'
 const PRODUCTS_KEY = 'rf_products_v1'
 const SHOP_KEY = 'rf_shop_v1'
 const OFFER_KEY = 'rf_offer_v1'
+const CUSTOMERS_KEY = 'rf_customers_v1'
 
 export type ShopSettings = {
   name: string
@@ -196,3 +197,29 @@ export function getDeliveryCharge(cartTotal: number): number {
   return shop.deliveryCharge || 0
 }
 
+
+export type Customer = {
+  id: string
+  name: string
+  phone: string
+  city: string
+  notes?: string
+}
+
+export function getCustomers(): Customer[] {
+  try {
+    const raw = localStorage.getItem(CUSTOMERS_KEY)
+    return raw ? JSON.parse(raw) : []
+  } catch { return [] }
+}
+
+export function saveCustomers(customers: Customer[]) {
+  localStorage.setItem(CUSTOMERS_KEY, JSON.stringify(customers))
+}
+
+export function addCustomer(c: Omit<Customer, 'id'>): Customer {
+  const customers = getCustomers()
+  const newC: Customer = { ...c, id: 'c-' + Date.now().toString().slice(-6) }
+  saveCustomers([newC, ...customers])
+  return newC
+}

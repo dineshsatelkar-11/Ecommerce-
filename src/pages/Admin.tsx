@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react'
 import type { Page } from '../App'
 import {
   getOrders, updateOrderStatus, getProducts, saveProducts,
-  getShop, saveShop, getOffer, saveOffer, formatPrice, type Order, type Product, type Offer,
+  getShop, saveShop, getOffer, saveOffer, getCustomers, addCustomer, formatPrice, type Order, type Product, type Offer, type Customer,
 } from '../lib/store'
 import { PRODUCTS, SIZE_OPTIONS, COLOR_OPTIONS } from '../data/products'
 import { getDeliveryCharge } from '../lib/store'
@@ -14,16 +14,19 @@ type Props = { onNavigate: (p: Page) => void }
 export function Admin({ onNavigate }: Props) {
   const [authed, setAuthed] = useState(false)
   const [pin, setPin] = useState('')
-  const [tab, setTab] = useState<'dashboard' | 'orders' | 'products' | 'settings'>('dashboard')
+  const [tab, setTab] = useState<'dashboard' | 'orders' | 'products' | 'customers' | 'settings'>('dashboard')
   const [orders, setOrders] = useState<Order[]>([])
   const [products, setProducts] = useState<Product[]>([])
   const [shop, setShop] = useState(getShop())
   const [offer, setOffer] = useState(getOffer())
+  const [customers, setCustomers] = useState<Customer[]>([])
+  const [newCust, setNewCust] = useState({ name: '', phone: '', city: '' })
 
   useEffect(() => {
     if (authed) {
       setOrders(getOrders())
       setProducts(getProducts())
+      setCustomers(getCustomers())
     }
   }, [authed, tab])
 
@@ -66,7 +69,7 @@ export function Admin({ onNavigate }: Props) {
 
       <div className="max-w-5xl mx-auto px-4 py-6">
         <div className="flex gap-2 mb-8">
-          {(['dashboard', 'orders', 'products', 'settings'] as const).map((t) => (
+          {(['dashboard', 'orders', 'products', 'customers', 'settings'] as const).map((t) => (
             <button
               key={t}
               onClick={() => setTab(t)}
@@ -200,6 +203,38 @@ export function Admin({ onNavigate }: Props) {
                     setProducts(next)
                   }
                 }} />
+              ))}
+            </div>
+          </div>
+        )}
+
+
+        {tab === 'customers' && (
+          <div>
+            <h2 className="font-serif text-2xl mb-4">Customers</h2>
+            <div className="bg-white border border-border rounded-xl p-4 mb-6 grid sm:grid-cols-4 gap-3">
+              <input placeholder="Name" value={newCust.name} onChange={e => setNewCust({...newCust, name: e.target.value})} className="border rounded-lg px-3 py-2" />
+              <input placeholder="Phone" value={newCust.phone} onChange={e => setNewCust({...newCust, phone: e.target.value})} className="border rounded-lg px-3 py-2" />
+              <input placeholder="City" value={newCust.city} onChange={e => setNewCust({...newCust, city: e.target.value})} className="border rounded-lg px-3 py-2" />
+              <button
+                onClick={() => {
+                  if (!newCust.name || !newCust.phone) return alert('Name and phone required')
+                  addCustomer(newCust)
+                  setCustomers(getCustomers())
+                  setNewCust({ name: '', phone: '', city: '' })
+                }}
+                className="bg-madder text-white rounded-lg font-medium"
+              >Add Customer</button>
+            </div>
+            <div className="space-y-2">
+              {customers.length === 0 && <p className="text-ink-muted">No customers yet.</p>}
+              {customers.map(c => (
+                <div key={c.id} className="bg-white border border-border rounded-xl p-4 flex justify-between">
+                  <div>
+                    <p className="font-medium">{c.name}</p>
+                    <p className="text-sm text-ink-muted">{c.phone} · {c.city}</p>
+                  </div>
+                </div>
               ))}
             </div>
           </div>
